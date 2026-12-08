@@ -34,4 +34,4 @@ tasks:
             cwd: '{checkout}'
             command: >-
                 python3 /usr/local/bin/build.py
-        run-on-tasks-for: [github-push, github-pull-request, action]
+        run-on-tasks-for: [github-push, github-pull-request, github-issue-comment, action]
