@@ -15,5 +15,5 @@ transforms:
 tasks:
     complete:
         description: PR Summary Task
-        run-on-tasks-for: [github-pull-request, github-issue-comment]
+        run-on-tasks-for: [github-pull-request]
         worker-type: succeed

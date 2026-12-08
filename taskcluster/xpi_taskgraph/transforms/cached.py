@@ -47,7 +47,7 @@ def add_resources(config, tasks):
 def build_cache(config, tasks):
     for task in tasks:
         # Only cache tasks on PRs and push. Ignore actions.
-        if config.params["tasks_for"] not in ("github-pull-request", "github-issue-comment", "github-push"):
+        if config.params["tasks_for"] not in ("github-pull-request", "github-push"):
             yield task
             continue
         if task.get("cache", True) and not taskgraph.fast:
