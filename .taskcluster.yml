@@ -3,10 +3,12 @@ version: 1
 reporting: checks-v1
 policy:
     pullRequests: collaborators
+    allowComments: collaborators
 tasks:
     - $if: >
           tasks_for in ["action", "cron"]
           || (tasks_for == "github-pull-request" && event.action in ["opened", "reopened", "synchronize"])
+          || (tasks_for == "github-issue-comment" && event.action == "created" && event.taskcluster_comment == "run")
           || (tasks_for == "github-push" && event.ref == "refs/heads/main")
       then:
           $let:
@@ -17,7 +19,7 @@ tasks:
                 then: '${event.pusher.email}'
                 # Assume Pull Request
                 else:
-                    $if: 'tasks_for == "github-pull-request"'
+                    $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                     then: '${event.pull_request.user.login}@users.noreply.github.com'
                     else:
                         $if: 'tasks_for in ["cron", "action"]'
@@ -26,7 +28,7 @@ tasks:
                 $if: 'tasks_for == "github-push"'
                 then: '${event.repository.html_url}'
                 else:
-                    $if: 'tasks_for == "github-pull-request"'
+                    $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                     then: '${event.pull_request.base.repo.html_url}'
                     else:
                         $if: 'tasks_for in ["cron", "action"]'
@@ -35,7 +37,7 @@ tasks:
                 $if: 'tasks_for == "github-push"'
                 then: '${event.repository.html_url}'
                 else:
-                    $if: 'tasks_for == "github-pull-request"'
+                    $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                     then: '${event.pull_request.head.repo.html_url}'
                     else:
                         $if: 'tasks_for in ["cron", "action"]'
@@ -44,13 +46,13 @@ tasks:
                 $if: 'tasks_for == "github-push"'
                 then: '${event.repository.name}'
                 else:
-                    $if: 'tasks_for == "github-pull-request"'
+                    $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                     then: '${event.pull_request.head.repo.name}'
                     else:
                         $if: 'tasks_for in ["cron", "action"]'
                         then: '${repository.project}'
             head_branch:
-                $if: 'tasks_for == "github-pull-request"'
+                $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                 then: ${event.pull_request.head.ref}
                 else:
                     $if: 'tasks_for == "github-push"'
@@ -65,7 +67,7 @@ tasks:
                 $if: 'tasks_for == "github-push"'
                 then: '${event.after}'
                 else:
-                    $if: 'tasks_for == "github-pull-request"'
+                    $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                     then: '${event.pull_request.head.sha}'
                     else:
                         $if: 'tasks_for in ["cron", "action"]'
@@ -100,7 +102,7 @@ tasks:
                     $merge:
                         - owner: "${ownerEmail}"
                           source: '${repoUrl}/raw/${head_sha}/.taskcluster.yml'
-                        - $if: 'tasks_for in ["github-push", "github-pull-request"]'
+                        - $if: 'tasks_for in ["github-push", "github-pull-request", "github-issue-comment"]'
                           then:
                               name: "Decision Task"
                               description: 'The task that creates all of the other tasks in the task graph'
@@ -115,7 +117,7 @@ tasks:
                 provisionerId: "xpi-${level}"
                 workerType: "decision"
                 tags:
-                    $if: 'tasks_for in ["github-push", "github-pull-request"]'
+                    $if: 'tasks_for in ["github-push", "github-pull-request", "github-issue-comment"]'
                     then:
                         kind: decision-task
                     else:
@@ -148,7 +150,7 @@ tasks:
                             - 'assume:repo:${repoUrl[8:]}:branch:${short_head_branch}'
 
                     else:
-                        $if: 'tasks_for == "github-pull-request"'
+                        $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                         then:
                             - 'assume:repo:github.com/${event.pull_request.base.repo.full_name}:pull-request'
                         else:
@@ -176,7 +178,7 @@ tasks:
                               XPI_PIP_REQUIREMENTS: taskcluster/requirements.txt
                               REPOSITORIES: {$json: {xpi: "XPI Manifest"}}
                               HG_STORE_PATH: /builds/worker/checkouts/hg-store
-                            - $if: 'tasks_for in ["github-pull-request"]'
+                            - $if: 'tasks_for in ["github-pull-request", "github-issue-comment"]'
                               then:
                                   XPI_PULL_REQUEST_NUMBER: '${event.pull_request.number}'
                             - $if: 'tasks_for == "action"'
