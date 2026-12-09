@@ -25,4 +25,4 @@ tasks:
         worker:
             signing-type: dep-signing
             max-run-time: 3600
-        run-on-tasks-for: ['action', 'github-pull-request', 'github-issue-comment', 'github-push']
+        run-on-tasks-for: ['action', 'github-pull-request', 'github-push']
