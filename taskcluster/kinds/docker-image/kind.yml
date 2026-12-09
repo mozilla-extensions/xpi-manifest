@@ -35,5 +35,5 @@ tasks:
         parent: node-22
         definition: node-pnpm-bun
         args:
-            PNPM_VERSION: "10.7.1"
+            PNPM_VERSION: "10.34.9"
             BUN_VERSION: "1.1.13"
