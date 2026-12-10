@@ -16,7 +16,7 @@ RUN curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}"
 RUN curl -fsSL https://get.pnpm.io/install.sh | bash
 
 ENV PNPM_HOME=/builds/worker/.local/share/pnpm
-ENV PATH=$PNPM_HOME:$PATH
+ENV PATH=$PNPM_HOME/bin:$PATH
 ENV PATH=/builds/worker/.bun/bin:$PATH
 
 # Set a default command useful for debugging
